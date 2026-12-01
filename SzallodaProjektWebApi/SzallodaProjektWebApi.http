@@ -1,0 +1,6 @@
+@SzallodaProjektWebApi_HostAddress = http://localhost:5237
+
+GET {{SzallodaProjektWebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
