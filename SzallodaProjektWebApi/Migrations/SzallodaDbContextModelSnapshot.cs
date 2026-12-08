@@ -47,7 +47,14 @@ namespace SzallodaProjektWebApi.Migrations
 
                     b.HasIndex("RoomId");
 
-                    b.ToTable("Bookings");
+                    b.ToTable("Bookings", t =>
+                        {
+                            t.HasCheckConstraint("CK_Booking_CheckOut", "CheckOut > CheckIn");
+
+                            t.HasCheckConstraint("CK_Booking_NumberOfGuests", "NumberOfGuests >= 1");
+
+                            t.HasCheckConstraint("CK_Booking_TotalPrice", "TotalPrice >= 0");
+                        });
                 });
 
             modelBuilder.Entity("SzallodaProjektWebApi.Models.Guest", b =>
@@ -72,6 +79,9 @@ namespace SzallodaProjektWebApi.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("Guests");
                 });
@@ -99,7 +109,10 @@ namespace SzallodaProjektWebApi.Migrations
                     b.HasIndex("BookingId")
                         .IsUnique();
 
-                    b.ToTable("Reviews");
+                    b.ToTable("Reviews", t =>
+                        {
+                            t.HasCheckConstraint("CK_Review_Rating", "Rating >= 1 AND Rating <= 5");
+                        });
                 });
 
             modelBuilder.Entity("SzallodaProjektWebApi.Models.Room", b =>
@@ -118,6 +131,9 @@ namespace SzallodaProjektWebApi.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
 
                     b.HasIndex("RoomTypeId");
 
@@ -146,7 +162,15 @@ namespace SzallodaProjektWebApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("RoomTypes");
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("RoomTypes", t =>
+                        {
+                            t.HasCheckConstraint("CK_RoomType_Capacity", "Capacity >= 1 AND Capacity <= 10");
+
+                            t.HasCheckConstraint("CK_RoomType_PricePerNight", "PricePerNight > 0");
+                        });
                 });
 
             modelBuilder.Entity("SzallodaProjektWebApi.Models.Booking", b =>
@@ -154,13 +178,13 @@ namespace SzallodaProjektWebApi.Migrations
                     b.HasOne("SzallodaProjektWebApi.Models.Guest", "Guest")
                         .WithMany("Bookings")
                         .HasForeignKey("GuestId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("SzallodaProjektWebApi.Models.Room", "Room")
                         .WithMany("Bookings")
                         .HasForeignKey("RoomId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Guest");
@@ -173,7 +197,7 @@ namespace SzallodaProjektWebApi.Migrations
                     b.HasOne("SzallodaProjektWebApi.Models.Booking", "Booking")
                         .WithOne("Review")
                         .HasForeignKey("SzallodaProjektWebApi.Models.Review", "BookingId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Booking");
@@ -184,7 +208,7 @@ namespace SzallodaProjektWebApi.Migrations
                     b.HasOne("SzallodaProjektWebApi.Models.RoomType", "RoomType")
                         .WithMany("Rooms")
                         .HasForeignKey("RoomTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("RoomType");
