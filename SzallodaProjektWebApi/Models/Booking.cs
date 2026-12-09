@@ -18,6 +18,8 @@ namespace SzallodaProjektWebApi.Models
         public decimal TotalPrice { get; set; }
         [Required]
         public DateTime CreaetedAt { get; set; }
+
+        public BookingStatus status { get; set; } = BookingStatus.Fuggo;
         public Guest? Guest { get; set; }
         public Room? Room { get; set; }
         public Review? Review { get; set; }

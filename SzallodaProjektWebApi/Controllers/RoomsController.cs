@@ -1,99 +1,212 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SzallodaProjektWebApi.Models;
 using SzallodaProjektWebApi.Data;
+using SzallodaProjektWebApi.DTOs;
+using SzallodaProjektWebApi.Models;
+using static SzallodaProjektWebApi.Models.Booking;
 
-[Route("api/[controller]")]
-[ApiController]
-public class RoomsController : ControllerBase
+namespace SzallodaProjektWebApi.Controllers
 {
-    private readonly SzallodaDbContext _context;
-    public RoomsController(SzallodaDbContext context)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class RoomsController : ControllerBase
     {
-        _context = context;
-    }
+        private readonly SzallodaDbContext _context;
 
-    // GET: api/Room
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Room>>> GetRoom()
-    {
-        return await _context.Rooms.ToListAsync();
-    }
-
-    // GET: api/Room/5
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Room>> GetRoom(int id)
-    {
-        var room = await _context.Rooms.FindAsync(id);
-
-        if (room == null)
+        public RoomsController(SzallodaDbContext context)
         {
-            return NotFound();
+            _context = context;
         }
 
-        return room;
-    }
-
-    // PUT: api/Room/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutRoom(int? id, Room room)
-    {
-        if (id != room.Id)
+        // GET: api/Rooms
+        // Szobák listázása, rendezése és lapozása
+        [HttpGet]
+        public async Task<ActionResult<PagedResultDTO<RoomResponseDto>>> GetRooms(
+            int page = 1,
+            int pageSize = 10,
+            string sortBy = "number",
+            bool descending = false)
         {
-            return BadRequest();
+            if (page < 1 || pageSize < 1 || pageSize > 100)
+                return BadRequest("Érvénytelen lapozási paraméter.");
+
+            var query = _context.Rooms.AsNoTracking();
+
+            query = sortBy.ToLower() switch
+            {
+                "number" => descending
+                    ? query.OrderByDescending(r => r.Number)
+                    : query.OrderBy(r => r.Number),
+
+                "capacity" => descending
+                    ? query.OrderByDescending(r => r.RoomType.Capacity)
+                    : query.OrderBy(r => r.RoomType.Capacity),
+
+                "price" => descending
+                    ? query.OrderByDescending(r => r.RoomType.PricePerNight)
+                    : query.OrderBy(r => r.RoomType.PricePerNight),
+
+                _ => query.OrderBy(r => r.Number)
+            };
+
+            int totalCount = await query.CountAsync();
+
+            var items = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(r => new RoomResponseDto
+                {
+                    Id = r.Id,
+                    Number = r.Number,
+                    IsActive = r.IsActive,
+                    RoomTypeId = r.RoomTypeId,
+                    RoomTypeName = r.RoomType.Name,
+                    Capacity = r.RoomType.Capacity,
+                    PricePerNight = r.RoomType.PricePerNight
+                })
+                .ToListAsync();
+
+            return Ok(new PagedResultDTO<RoomResponseDto>
+            {
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize,
+                Items = items
+            });
         }
 
-        _context.Entry(room).State = EntityState.Modified;
-
-        try
+        // GET: api/Rooms/5
+        [HttpGet("{id}")]
+        public async Task<ActionResult<RoomResponseDto>> GetRoom(int id)
         {
+            var room = await _context.Rooms
+                .AsNoTracking()
+                .Where(r => r.Id == id)
+                .Select(r => new RoomResponseDto
+                {
+                    Id = r.Id,
+                    Number = r.Number,
+                    IsActive = r.IsActive,
+                    RoomTypeId = r.RoomTypeId,
+                    RoomTypeName = r.RoomType.Name,
+                    Capacity = r.RoomType.Capacity,
+                    PricePerNight = r.RoomType.PricePerNight
+                })
+                .FirstOrDefaultAsync();
+
+            if (room == null)
+                return NotFound("A keresett szoba nem található.");
+
+            return Ok(room);
+        }
+
+        // POST: api/Rooms
+        [HttpPost]
+        public async Task<ActionResult<RoomResponseDto>> CreateRoom(
+            RoomCreateDto dto)
+        {
+            var roomTypeExists = await _context.RoomTypes
+                .AnyAsync(rt => rt.Id == dto.RoomTypeId);
+
+            if (!roomTypeExists)
+                return BadRequest("A megadott szobatípus nem létezik.");
+
+            var room = new Room
+            {
+                Number = dto.Number,
+                IsActive = dto.IsActive,
+                RoomTypeId = dto.RoomTypeId
+            };
+
+            _context.Rooms.Add(room);
             await _context.SaveChangesAsync();
+
+            return CreatedAtAction(
+                nameof(GetRoom),
+                new { id = room.Id },
+                new { room.Id, room.Number, room.IsActive, room.RoomTypeId });
         }
-        catch (DbUpdateConcurrencyException)
+
+        // PUT: api/Rooms/5
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateRoom(
+            int id,
+            RoomUpdateDto dto)
         {
-            if (!RoomExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+            var room = await _context.Rooms.FindAsync(id);
+
+            if (room == null)
+                return NotFound("A keresett szoba nem található.");
+
+            var roomTypeExists = await _context.RoomTypes
+                .AnyAsync(rt => rt.Id == dto.RoomTypeId);
+
+            if (!roomTypeExists)
+                return BadRequest("A megadott szobatípus nem létezik.");
+
+            room.Number = dto.Number;
+            room.IsActive = dto.IsActive;
+            room.RoomTypeId = dto.RoomTypeId;
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
         }
 
-        return NoContent();
-    }
-
-    // POST: api/Room
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPost]
-    public async Task<ActionResult<Room>> PostRoom(Room room)
-    {
-        _context.Rooms.Add(room);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction("GetRoom", new { id = room.Id }, room);
-    }
-
-    // DELETE: api/Room/5
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteRoom(int? id)
-    {
-        var room = await _context.Rooms.FindAsync(id);
-        if (room == null)
+        // DELETE: api/Rooms/5
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteRoom(int id)
         {
-            return NotFound();
+            var room = await _context.Rooms.FindAsync(id);
+
+            if (room == null)
+                return NotFound("A keresett szoba nem található.");
+
+            bool hasBookings = await _context.Bookings
+                .AnyAsync(b => b.RoomId == id);
+
+            if (hasBookings)
+                return Conflict("A szoba nem törölhető, mert foglalások tartoznak hozzá.");
+
+            _context.Rooms.Remove(room);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
         }
 
-        _context.Rooms.Remove(room);
-        await _context.SaveChangesAsync();
+        // GET: api/Rooms/available
+        // Szabad szobák keresése időszak és kapacitás alapján
+        [HttpGet("available")]
+        public async Task<IActionResult> GetAvailableRooms(
+            DateTime checkIn,
+            DateTime checkOut,
+            int guests)
+        {
+            if (checkOut <= checkIn || guests < 1)
+                return BadRequest("Érvénytelen időszak vagy vendégszám.");
 
-        return NoContent();
-    }
+            var rooms = await _context.Rooms
+                .Where(r =>
+                    r.IsActive &&
+                    r.RoomType.Capacity >= guests &&
+                    !r.Bookings.Any(b =>
+                        b.Status != BookingStatus.Lemondott &&
+                        b.CheckIn < checkOut &&
+                        b.CheckOut > checkIn))
+                .Select(r => new RoomResponseDto
+                {
+                    Id = r.Id,
+                    Number = r.Number,
+                    IsActive = r.IsActive,
+                    RoomTypeId = r.RoomTypeId,
+                    RoomTypeName = r.RoomType.Name,
+                    Capacity = r.RoomType.Capacity,
+                    PricePerNight = r.RoomType.PricePerNight
+                })
+                .ToListAsync();
 
-    private bool RoomExists(int? id)
-    {
-        return _context.Rooms.Any(e => e.Id == id);
+            return Ok(rooms);
+        }
     }
 }

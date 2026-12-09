@@ -14,6 +14,9 @@ namespace SzallodaProjektWebApi.Models
         [Required]
         public RoomType? RoomType { get; set; }
 
+        [Required]
+        public bool IsActive { get; set; } = true;
+
         public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     }
 }
