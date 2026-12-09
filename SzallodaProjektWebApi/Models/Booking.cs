@@ -14,12 +14,14 @@ namespace SzallodaProjektWebApi.Models
         [Required]
         public DateTime CheckOut { get; set; }
         [Required]
+        public int NumberOfGuests { get; set; }
+        [Required]
         [Range(0, double.MaxValue)]
         public decimal TotalPrice { get; set; }
         [Required]
-        public DateTime CreaetedAt { get; set; }
-
-        public BookingStatus status { get; set; } = BookingStatus.Fuggo;
+        public DateTime CreatedAt { get; set; }
+        [Required]
+        public BookingStatus Status { get; set; }
         public Guest? Guest { get; set; }
         public Room? Room { get; set; }
         public Review? Review { get; set; }
