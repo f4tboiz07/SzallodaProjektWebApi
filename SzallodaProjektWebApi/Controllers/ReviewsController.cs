@@ -1,99 +1,110 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SzallodaProjektWebApi.Models;
 using SzallodaProjektWebApi.Data;
+using SzallodaProjektWebApi.DTOs;
+using SzallodaProjektWebApi.Models;
+using static SzallodaProjektWebApi.Models.Booking;
 
-[Route("api/[controller]")]
-[ApiController]
-public class ReviewsController : ControllerBase
+namespace SzallodaProjektWebApi.Controllers
 {
-    private readonly SzallodaDbContext _context;
-    public ReviewsController(SzallodaDbContext context)
+    [ApiController]
+    [Route("api/[controller]")]
+    public class ReviewsController : ControllerBase
     {
-        _context = context;
-    }
+        private readonly SzallodaDbContext _context;
 
-    // GET: api/Review
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Review>>> GetReview()
-    {
-        return await _context.Reviews.ToListAsync();
-    }
-
-    // GET: api/Review/5
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Review>> GetReview(int id)
-    {
-        var review = await _context.Reviews.FindAsync(id);
-
-        if (review == null)
+        public ReviewsController(SzallodaDbContext context)
         {
-            return NotFound();
+            _context = context;
         }
 
-        return review;
-    }
-
-    // PUT: api/Review/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutReview(int? id, Review review)
-    {
-        if (id != review.Id)
+        [HttpGet]
+        public async Task<ActionResult<PagedResultDTO<ReviewResponseDTO>>> GetAll(
+            int page = 1, int pageSize = 10)
         {
-            return BadRequest();
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            var query = _context.Reviews.AsNoTracking();
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .OrderByDescending(r => r.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(r => new ReviewResponseDTO
+                {
+                    Id = r.Id,
+                    BookingId = r.BookingId,
+                    Rating = r.Rating,
+                    Comment = r.Comment,
+                    CreatedAt = r.CreatedAt
+                })
+                .ToListAsync();
+
+            return Ok(new PagedResultDTO<ReviewResponseDTO>
+            {
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize,
+                Items = items
+            });
         }
 
-        _context.Entry(review).State = EntityState.Modified;
-
-        try
+        [HttpGet("{id}")]
+        public async Task<ActionResult<ReviewResponseDTO>> GetById(int id)
         {
+            var review = await _context.Reviews
+                .Where(r => r.Id == id)
+                .Select(r => new ReviewResponseDTO
+                {
+                    Id = r.Id,
+                    BookingId = r.BookingId,
+                    Rating = r.Rating,
+                    Comment = r.Comment,
+                    CreatedAt = r.CreatedAt
+                })
+                .FirstOrDefaultAsync();
+
+            if (review == null)
+                return NotFound("Az értékelés nem található.");
+
+            return Ok(review);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> Create(ReviewCreateDTO dto)
+        {
+            if (dto.Rating < 1 || dto.Rating > 5)
+                return BadRequest("Az értékelés 1 és 5 közötti lehet.");
+
+            var booking = await _context.Bookings
+                .FirstOrDefaultAsync(b => b.Id == dto.BookingId);
+
+            if (booking == null)
+                return NotFound("A foglalás nem található.");
+
+            if (booking.Status != BookingStatus.Kijelentkezett)
+                return BadRequest("Csak lezárult foglalás értékelhető.");
+
+            if (await _context.Reviews.AnyAsync(r =>
+                r.BookingId == dto.BookingId))
+                return Conflict("Ehhez a foglaláshoz már tartozik értékelés.");
+
+            var review = new Review
+            {
+                BookingId = dto.BookingId,
+                Rating = dto.Rating,
+                Comment = dto.Comment,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Reviews.Add(review);
             await _context.SaveChangesAsync();
+
+            return CreatedAtAction(nameof(GetById),
+                new { id = review.Id }, review.Id);
         }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!ReviewExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
-        return NoContent();
-    }
-
-    // POST: api/Review
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPost]
-    public async Task<ActionResult<Review>> PostReview(Review review)
-    {
-        _context.Reviews.Add(review);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction("GetReview", new { id = review.Id }, review);
-    }
-
-    // DELETE: api/Review/5
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteReview(int? id)
-    {
-        var review = await _context.Reviews.FindAsync(id);
-        if (review == null)
-        {
-            return NotFound();
-        }
-
-        _context.Reviews.Remove(review);
-        await _context.SaveChangesAsync();
-
-        return NoContent();
-    }
-
-    private bool ReviewExists(int? id)
-    {
-        return _context.Reviews.Any(e => e.Id == id);
     }
 }
