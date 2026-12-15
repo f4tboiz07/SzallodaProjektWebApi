@@ -13,8 +13,6 @@ namespace SzallodaProjektWebApi.Models
         public int RoomTypeId { get; set; }
         [Required]
         public RoomType? RoomType { get; set; }
-        [Required]
-        public bool IsActive { get; set; } = true;
 
         [Required]
         public bool IsActive { get; set; } = true;

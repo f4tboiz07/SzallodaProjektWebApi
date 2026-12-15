@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SzallodaProjektWebApi.Models;
 using SzallodaProjektWebApi.Data;
+using SzallodaProjektWebApi.DTOs;
+using SzallodaProjektWebApi.Models;
+using static SzallodaProjektWebApi.Models.Booking;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -96,4 +98,102 @@ public class ReportsController : ControllerBase
     {
         return _context.Rooms.Any(e => e.Id == id);
     }
+
+
+    [HttpGet("room-type-occupancy")]
+    public async Task<ActionResult<IEnumerable<RoomTypeOccupancyDto>>> GetRoomTypeOccupancy(
+       DateTime from, DateTime to)
+    {
+        if (to <= from)
+            return BadRequest("A záró dátumnak későbbinek kell lennie a kezdő dátumnál.");
+
+        var result = await _context.RoomTypes
+            .AsNoTracking()
+            .Select(rt => new RoomTypeOccupancyDto
+            {
+                RoomType = rt.Name,
+                RoomCount = rt.Rooms.Count(),
+                BookedRooms = rt.Rooms.Count(r =>
+                    r.Bookings.Any(b =>
+                        b.Status != BookingStatus.Lemondott &&
+                        b.CheckIn < to &&
+                        b.CheckOut > from))
+            })
+            .ToListAsync();
+
+        return Ok(result);
+    }
+
+    [HttpGet("revenue")]
+    public async Task<ActionResult<RevenueDto>> GetRevenue(
+        DateTime from, DateTime to)
+    {
+        if (to <= from)
+            return BadRequest("A záró dátumnak későbbinek kell lennie a kezdő dátumnál.");
+
+        var totalRevenue = await _context.Bookings
+            .Where(b =>
+                b.Status != BookingStatus.Lemondott &&
+                b.CheckIn >= from &&
+                b.CheckIn < to)
+            .SumAsync(b => (decimal?)b.TotalPrice) ?? 0m;
+
+        var result = new RevenueDto
+        {
+            From = from,
+            To = to,
+            TotalRevenue = totalRevenue
+        };
+
+        return Ok(result);
+    }
+
+    [HttpGet("room-ratings")]
+    public async Task<ActionResult<IEnumerable<RoomRatingDto>>> GetRoomRatings()
+    {
+        var result = await _context.Rooms
+            .AsNoTracking()
+            .Select(r => new RoomRatingDto
+            {
+                RoomId = r.Id,
+                RoomNumber = r.Number.ToString(),
+                AverageRating = r.Bookings
+                    .Where(b => b.Review != null)
+                    .Select(b => (double?)b.Review!.Rating)
+                    .Average()
+            })
+            .OrderBy(r => r.RoomNumber)
+            .ToListAsync();
+
+        return Ok(result);
+    }
+
+    [HttpGet("top-guests")]
+    public async Task<ActionResult<IEnumerable<TopGuestDto>>> GetTopGuests(int count = 10)
+    {
+        if (count < 1 || count > 100)
+            return BadRequest("A darabszám 1 és 100 között lehet.");
+
+        var result = await _context.Bookings
+            .AsNoTracking()
+            .Where(b => b.Status != BookingStatus.Lemondott)
+            .GroupBy(b => new
+            {
+                b.GuestId,
+                GuestName = b.Guest!.Name
+            })
+            .Select(g => new TopGuestDto
+            {
+                GuestId = g.Key.GuestId,
+                GuestName = g.Key.GuestName,
+                BookingCount = g.Count()
+            })
+            .OrderByDescending(g => g.BookingCount)
+            .ThenBy(g => g.GuestName)
+            .Take(count)
+            .ToListAsync();
+
+        return Ok(result);
+    }
 }
+
