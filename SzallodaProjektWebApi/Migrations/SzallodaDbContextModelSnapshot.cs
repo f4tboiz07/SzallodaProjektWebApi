@@ -15,7 +15,7 @@ namespace SzallodaProjektWebApi.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("SzallodaProjektWebApi.Models.Booking", b =>
                 {
@@ -29,13 +29,19 @@ namespace SzallodaProjektWebApi.Migrations
                     b.Property<DateTime>("CheckOut")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("CreaetedAt")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("GuestId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("NumberOfGuests")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("RoomId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Status")
                         .HasColumnType("INTEGER");
 
                     b.Property<decimal>("TotalPrice")
@@ -54,6 +60,128 @@ namespace SzallodaProjektWebApi.Migrations
                             t.HasCheckConstraint("CK_Booking_NumberOfGuests", "NumberOfGuests >= 1");
 
                             t.HasCheckConstraint("CK_Booking_TotalPrice", "TotalPrice >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CheckIn = new DateTime(2026, 12, 6, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2026, 12, 8, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 1, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 1,
+                            NumberOfGuests = 1,
+                            RoomId = 1,
+                            Status = 3,
+                            TotalPrice = 100m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CheckIn = new DateTime(2026, 12, 11, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2026, 12, 13, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 6, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 2,
+                            NumberOfGuests = 2,
+                            RoomId = 3,
+                            Status = 3,
+                            TotalPrice = 160m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CheckIn = new DateTime(2026, 12, 14, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2026, 12, 17, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 11, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 3,
+                            NumberOfGuests = 2,
+                            RoomId = 4,
+                            Status = 2,
+                            TotalPrice = 240m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CheckIn = new DateTime(2026, 12, 21, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2026, 12, 23, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 14, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 4,
+                            NumberOfGuests = 1,
+                            RoomId = 2,
+                            Status = 1,
+                            TotalPrice = 100m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CheckIn = new DateTime(2026, 12, 26, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2026, 12, 28, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 15, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 5,
+                            NumberOfGuests = 2,
+                            RoomId = 5,
+                            Status = 1,
+                            TotalPrice = 160m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CheckIn = new DateTime(2026, 12, 31, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2027, 1, 3, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 16, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 1,
+                            NumberOfGuests = 4,
+                            RoomId = 6,
+                            Status = 0,
+                            TotalPrice = 450m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CheckIn = new DateTime(2027, 1, 5, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2027, 1, 7, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 16, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 2,
+                            NumberOfGuests = 1,
+                            RoomId = 1,
+                            Status = 0,
+                            TotalPrice = 100m
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CheckIn = new DateTime(2026, 11, 26, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2026, 11, 28, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 11, 21, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 3,
+                            NumberOfGuests = 4,
+                            RoomId = 7,
+                            Status = 4,
+                            TotalPrice = 300m
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CheckIn = new DateTime(2027, 1, 10, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2027, 1, 12, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 13, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 4,
+                            NumberOfGuests = 2,
+                            RoomId = 3,
+                            Status = 1,
+                            TotalPrice = 160m
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CheckIn = new DateTime(2027, 1, 15, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CheckOut = new DateTime(2027, 1, 18, 8, 4, 20, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 12, 15, 8, 4, 20, 0, DateTimeKind.Utc),
+                            GuestId = 5,
+                            NumberOfGuests = 2,
+                            RoomId = 4,
+                            Status = 0,
+                            TotalPrice = 240m
                         });
                 });
 
@@ -84,6 +212,48 @@ namespace SzallodaProjektWebApi.Migrations
                         .IsUnique();
 
                     b.ToTable("Guests");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "nagy.janos@example.com",
+                            Name = "Nagy János",
+                            Phone = "+36201234567",
+                            RegisteredAt = new DateTime(2025, 12, 16, 8, 4, 20, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Email = "kovacs.maria@example.com",
+                            Name = "Kovács Mária",
+                            Phone = "+36201234568",
+                            RegisteredAt = new DateTime(2026, 6, 19, 8, 4, 20, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Email = "szabo.istvan@example.com",
+                            Name = "Szabó István",
+                            Phone = "+36201234569",
+                            RegisteredAt = new DateTime(2026, 9, 17, 8, 4, 20, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Email = "toth.anna@example.com",
+                            Name = "Tóth Anna",
+                            Phone = "+36201234570",
+                            RegisteredAt = new DateTime(2026, 11, 16, 8, 4, 20, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Email = "kiss.peter@example.com",
+                            Name = "Kiss Péter",
+                            Phone = "+36201234571",
+                            RegisteredAt = new DateTime(2026, 12, 9, 8, 4, 20, 0, DateTimeKind.Utc)
+                        });
                 });
 
             modelBuilder.Entity("SzallodaProjektWebApi.Models.Review", b =>
@@ -113,6 +283,32 @@ namespace SzallodaProjektWebApi.Migrations
                         {
                             t.HasCheckConstraint("CK_Review_Rating", "Rating >= 1 AND Rating <= 5");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BookingId = 1,
+                            Comment = "Kiváló szoba, tiszta és kényelmes. Ajánlom mindenkinek!",
+                            CreatedAt = new DateTime(2026, 12, 8, 8, 4, 20, 0, DateTimeKind.Utc),
+                            Rating = 5
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BookingId = 2,
+                            Comment = "Nagyon szép helyen van az hotel. A személyzet kedves volt.",
+                            CreatedAt = new DateTime(2026, 12, 14, 8, 4, 20, 0, DateTimeKind.Utc),
+                            Rating = 4
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BookingId = 3,
+                            Comment = "Kitűnő kiszolgálás, remek reggeli. Vissza fogunk jönni!",
+                            CreatedAt = new DateTime(2026, 12, 15, 8, 4, 20, 0, DateTimeKind.Utc),
+                            Rating = 5
+                        });
                 });
 
             modelBuilder.Entity("SzallodaProjektWebApi.Models.Room", b =>
@@ -122,6 +318,9 @@ namespace SzallodaProjektWebApi.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Floor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Number")
@@ -138,6 +337,72 @@ namespace SzallodaProjektWebApi.Migrations
                     b.HasIndex("RoomTypeId");
 
                     b.ToTable("Rooms");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = 101,
+                            RoomTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = 102,
+                            RoomTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Floor = 2,
+                            IsActive = true,
+                            Number = 201,
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Floor = 2,
+                            IsActive = true,
+                            Number = 202,
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Floor = 2,
+                            IsActive = true,
+                            Number = 203,
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Floor = 3,
+                            IsActive = true,
+                            Number = 301,
+                            RoomTypeId = 3
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Floor = 3,
+                            IsActive = true,
+                            Number = 302,
+                            RoomTypeId = 3
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Floor = 3,
+                            IsActive = false,
+                            Number = 303,
+                            RoomTypeId = 3
+                        });
                 });
 
             modelBuilder.Entity("SzallodaProjektWebApi.Models.RoomType", b =>
@@ -170,6 +435,32 @@ namespace SzallodaProjektWebApi.Migrations
                             t.HasCheckConstraint("CK_RoomType_Capacity", "Capacity >= 1 AND Capacity <= 10");
 
                             t.HasCheckConstraint("CK_RoomType_PricePerNight", "PricePerNight > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Capacity = 1,
+                            Description = "Kompakt szoba egy személynek",
+                            Name = "Egyágyas szoba",
+                            PricePerNight = 50m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 2,
+                            Description = "Kényelmes szoba két személynek",
+                            Name = "Kétágyas szoba",
+                            PricePerNight = 80m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 4,
+                            Description = "Tágas apartman család számára",
+                            Name = "Apartman",
+                            PricePerNight = 150m
                         });
                 });
 

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SzallodaProjektWebApi.Data;
+using SzallodaProjektWebApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Add Swagger/Swashbuckle
+builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<SzallodaDbContext>(options =>
 {
