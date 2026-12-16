@@ -326,54 +326,6 @@ Reviews
 
 ---
 
-## 💻 Fejlesztési Környezet
-
-### Technológiák
-- **Framework**: ASP.NET Core 10
-- **Adatbázis**: Entity Framework Core (SQLite)
-- **API stílus**: RESTful
-- **Dokumentáció**: Swagger/OpenAPI
-
-### Projektstruktura
-
-```
-SzallodaProjektWebApi/
-├── Controllers/          # API végpontok
-├── Models/               # Adatmodellek
-├── DTOs/                # Adattranszfer objektumok
-├── Data/                # DbContext és seed data
-├── Migrations/          # EF Core migrációk
-├── Program.cs           # Alkalmazás indítása
-├── appsettings.json     # Konfigurálás
-└── SzallodaDb.db        # SQLite adatbázis
-```
-
-### Fejlesztőeszközök
-
-**Visual Studio 2026-ban:**
-- Debugger támogatás
-- IntelliSense
-- Database Explorer – adatbázis kezeléshez
-
-**Parancssor:**
-```bash
-# API indítása fejlesztési módban
-dotnet run
-
-# Hot reload engedélyezése (módosítások megjelenik automatikusan)
-dotnet watch run
-
-# Build tesztelés
-dotnet build
-
-# Migrációk kezelése
-dotnet ef migrations add MigrationName
-dotnet ef database update
-dotnet ef database rollback
-```
-
----
-
 ## 📝 Minta adatok
 
 Az alkalmazás automatikusan betölt:
@@ -386,26 +338,3 @@ Az alkalmazás automatikusan betölt:
 Az adatok 2026-12-16-os referencia dátumra pontosak a teszteléshez.
 
 ---
-
-## 🔐 Biztonsági megjegyzések
-
-- Az alkalmazás nincs autentikációval/autorizációval felszerelve (fejlesztési verziója)
-- Éles helyzetben ajánlott JWT vagy OAuth 2.0 implementálása
-- CORS korlátozás beállítása szükséges (jelenleg nyitott)
-
----
-
-## 📧 Támogatás
-
-Problémák esetén nyiss GitHub issue-t: [GitHub Issues](https://github.com/f4tboiz07/SzallodaProjektWebApi/issues)
-
----
-
-## 📄 Licencia
-
-MIT License - Lásd LICENSE fájlot.
-
----
-
-**Létrehozva**: 2026. december 16.  
-**Utolsó frissítés**: 2026. december 16.
