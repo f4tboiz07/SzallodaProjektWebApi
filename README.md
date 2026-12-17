@@ -1,6 +1,6 @@
 # 🏨 Szálloda Projekt WebAPI
 
-Egy umfassend ASP.NET Core 10 alapú hotel menedzsment rendszer, amely szobakezelést, vendégfoglalásokat, értékeléseket és riportokat támogat.
+Egy ASP.NET Core 10 alapú hotel menedzsment rendszer, amely szobakezelést, vendégfoglalásokat, értékeléseket és riportokat támogat.
 
 ---
 
